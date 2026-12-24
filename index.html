@@ -3,63 +3,276 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Deployment successful</title>
+<title>Abhinav Moosaramtota | Cloud and DevOps</title>
 <style>
-  :root { --bg:#eef3f8; --ink:#10233d; --muted:#4d6079; --card:#fff; --line:#c5d2e1; --ok:#0b7a53; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#0f1c2e; --ink:#e6eef8; --muted:#9db0c9; --card:#172940; --line:#2e4563; --ok:#4fd1a1; }
-  }
+  :root { color-scheme:dark; --bg:#0d0718; --ink:#eef0ff; --muted:#a3a9cf; --card:#1b1030; --line:#3d2866; --accent:#ffb13d; }
   * { box-sizing:border-box; margin:0; padding:0; }
-  body { background:var(--bg); color:var(--ink); font-family:system-ui, sans-serif; line-height:1.6; }
-  main { max-width:760px; margin:0 auto; padding:64px 20px; }
-  h1 { font-size:clamp(2.2rem, 7vw, 3.8rem); line-height:1.1; margin-bottom:12px; }
-  h2 { font-size:1.3rem; margin:48px 0 16px; }
-  p { color:var(--muted); }
-  .status { color:var(--ok); font-weight:600; margin-bottom:16px; }
-  .path { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:32px; }
-  .node { background:var(--card); border:2px solid var(--line); border-radius:8px; padding:12px 18px; font-weight:600; }
-  .link { flex:1; min-width:24px; border-top:2px dashed var(--ok); }
-  dl { display:grid; grid-template-columns:max-content 1fr; background:var(--card); border:1px solid var(--line); border-radius:8px; }
-  dt, dd { padding:12px 16px; border-bottom:1px solid var(--line); }
-  dt { color:var(--muted); }
-  dd { font-family:ui-monospace, monospace; overflow-wrap:anywhere; }
-  dt:last-of-type, dd:last-of-type { border-bottom:0; }
-  button { margin-top:16px; padding:10px 20px; border:0; border-radius:6px; background:var(--ink); color:var(--bg); font:inherit; cursor:pointer; }
-  button:focus-visible { outline:3px solid var(--ok); outline-offset:2px; }
-  footer { margin-top:48px; font-size:.9rem; }
+  html { scroll-behavior:smooth; }
+  body { background:var(--bg); color:var(--ink); font-family:system-ui, sans-serif; line-height:1.6; overflow-x:hidden; }
+  canvas { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; opacity:.8; }
+  main { position:relative; max-width:960px; margin:0 auto; padding:0 20px 80px; }
+  section { min-height:90vh; display:flex; flex-direction:column; justify-content:center; padding:48px 0; }
+  h1 { font-size:clamp(2.8rem, 11vw, 7rem); line-height:.95; letter-spacing:-.04em; overflow-wrap:anywhere; }
+  h2 { font-size:clamp(1.8rem, 5vw, 3rem); margin-bottom:24px; }
+  p { color:var(--muted); max-width:52ch; margin-top:16px; }
+  a { color:var(--accent); font-weight:600; margin-right:24px; }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+  .reveal { opacity:0; transform:translateY(60px); transition:.8s cubic-bezier(.2,.8,.2,1); }
+  .reveal.in { opacity:1; transform:none; }
+  .wall { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; }
+  .tile { border:1px solid var(--line); border-radius:14px; padding:28px 22px; background:radial-gradient(240px circle at var(--x,-300px) var(--y,-300px), #ffb13d33, transparent), var(--card); transition:transform .2s, border-color .2s; }
+  .tile:hover { transform:translateY(-6px); border-color:var(--accent); }
+  .tile p { margin-top:8px; }
+  .term { background:#05081a; border:1px solid var(--line); border-radius:12px; padding:18px; font-family:ui-monospace, monospace; }
+  #out { white-space:pre-wrap; height:220px; overflow:auto; margin-bottom:12px; }
+  .term label { color:var(--accent); }
+  #cmd { background:none; border:0; color:var(--ink); font:inherit; width:70%; margin-left:8px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } .reveal { opacity:1; transform:none; transition:none; } }
+  .marquee { overflow:hidden; white-space:nowrap; border-block:1px solid var(--line); padding:14px 0; font-size:1.4rem; font-weight:700; }
+  .marquee div { display:inline-block; animation:run 22s linear infinite; }
+  @keyframes run { to { transform:translateX(-50%); } }
+  button { font:inherit; font-weight:600; cursor:pointer; padding:10px 20px; border-radius:99px; border:1px solid var(--accent); background:none; color:var(--accent); }
+  button[aria-pressed="true"], .run { background:var(--accent); color:#0d0718; }
+  .tabs { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px; }
+  .chips { display:flex; flex-wrap:wrap; gap:12px; }
+  .chips span { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 20px; animation:pop .45s cubic-bezier(.2,1.7,.4,1) both; animation-delay:calc(var(--i) * 60ms); }
+  @keyframes pop { from { opacity:0; transform:scale(.4) translateY(20px); } }
+  .pipe { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px; }
+  .pipe span { flex:1; min-width:110px; text-align:center; padding:18px 8px; border:2px solid var(--line); border-radius:12px; background:var(--card); transition:.3s; }
+  .pipe span.on { border-color:var(--accent); box-shadow:0 0 28px #ffb13d66; transform:translateY(-8px); }
+  .compare { position:relative; height:220px; border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .compare div { position:absolute; inset:0; padding:28px; font-size:1.3rem; font-weight:700; white-space:pre-line; }
+  .before { background:var(--card); color:var(--muted); text-align:right; }
+  .after { background:var(--accent); color:#0d0718; clip-path:inset(0 calc(100% - var(--p,50%)) 0 0); }
+  input[type=range] { width:100%; margin-top:14px; accent-color:var(--accent); }
+  @media (prefers-reduced-motion: reduce) { .marquee div, .chips span { animation:none; } }
+  body, a, button, input[type=range] { cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='none' stroke='%23ff4d4d' stroke-width='2'%3E%3Ccircle cx='16' cy='16' r='10'/%3E%3Cpath d='M16 1v9M16 22v9M1 16h9M22 16h9'/%3E%3C/svg%3E") 16 16, crosshair; }
+  #dragon { z-index:5; opacity:.9; }
+  .term { cursor:text; }
+  #term-form { display:flex; align-items:center; gap:8px; }
+  #cmd { flex:1; min-width:0; width:auto; margin:0; padding:8px 10px; border:1px solid var(--line); border-radius:8px; }
 </style>
 </head>
 <body>
+<canvas id="globe" aria-hidden="true"></canvas>
+<canvas id="dragon" aria-hidden="true"></canvas>
 <main>
-  <div class="status">● Online</div>
-  <h1>Your site is live.</h1>
-  <p>This static page was served from your own hosting setup. The details below come from your browser.</p>
+  <section>
+    <h1>Abhinav Moosaramtota</h1>
+    <p>I build Linux labs on my way to cloud and DevOps engineering. RHCSA and AWS Cloud Practitioner certified.</p>
+    <p><a href="#work">See my work</a><a href="#play">Try the terminal</a></p>
+  </section>
 
-  <div class="path" aria-label="Request path">
-    <div class="node">Browser</div><div class="link"></div>
-    <div class="node">Web server</div><div class="link"></div>
-    <div class="node">index.html</div>
-  </div>
+  <div class="marquee" aria-hidden="true"><div>AWS · Linux · Networking · Docker · Jenkins · Git · KVM · DNS · AWS · Linux · Networking · Docker · Jenkins · Git · KVM · DNS · AWS · Linux · Networking · Docker · Jenkins · Git · KVM · DNS · AWS · Linux · Networking · Docker · Jenkins · Git · KVM · DNS · </div></div>
 
-  <h2>This request</h2>
-  <dl>
-    <dt>Host</dt><dd id="host">–</dd>
-    <dt>Protocol</dt><dd id="protocol">–</dd>
-    <dt>Path</dt><dd id="path">–</dd>
-    <dt>Load time</dt><dd id="load">–</dd>
-    <dt>Loaded at</dt><dd id="time">–</dd>
-  </dl>
-  <button type="button" onclick="location.reload()">Reload page</button>
+  <section class="reveal">
+    <h2>My toolkit</h2>
+    <div class="tabs">
+      <button type="button" data-tab="aws" aria-pressed="true">AWS</button>
+      <button type="button" data-tab="net" aria-pressed="false">Networking</button>
+      <button type="button" data-tab="devops" aria-pressed="false">DevOps</button>
+      <button type="button" data-tab="linux" aria-pressed="false">Linux</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </section>
 
-  <footer><p>Edit index.html, redeploy, and reload to see your change.</p></footer>
+  <section class="reveal">
+    <h2>From commit to live</h2>
+    <div class="pipe"><span>Code</span><span>Build</span><span>Test</span><span>Deploy</span><span>Monitor</span></div>
+    <div><button type="button" class="run" id="run">Run pipeline</button></div>
+    <p id="status" aria-live="polite">A demo of the DevOps flow.</p>
+  </section>
+
+  <section class="reveal">
+    <h2>Why automate?</h2>
+    <div class="compare" id="compare">
+      <div class="before">By hand
+Slow steps
+Easy to forget one</div>
+      <div class="after">Automated
+Same steps
+Every time</div>
+    </div>
+    <input type="range" id="slide" value="50" aria-label="Compare manual and automated">
+  </section>
+
+  <section id="work" class="reveal">
+    <h2>Things I’ve built</h2>
+    <div class="wall">
+      <div class="tile"><h3>Zabbix monitoring</h3><p>Monitoring lab on Rocky Linux 10 KVM machines with MariaDB, BIND and chrony.</p></div>
+      <div class="tile"><h3>CI/CD audit pipeline</h3><p>Built with Jenkins and Docker.</p></div>
+      <div class="tile"><h3>RepoForge</h3><p>A local YUM/DNF package repository server.</p></div>
+      <div class="tile"><h3>LLM deployment</h3><p>Ollama running as a systemd service.</p></div>
+    </div>
+  </section>
+
+  <section id="play" class="reveal">
+    <h2>Ask my terminal</h2>
+    <div class="term">
+      <div id="out" aria-live="polite">Type help and press Enter.</div>
+      <form id="term-form"><label for="cmd">$</label><input id="cmd" placeholder="type help" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit">Run</button></form>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <h2>Let’s talk</h2>
+    <p>B.Tech Computer Science, KLH University, Hyderabad. Graduating 2027.</p>
+    <p><a href="mailto:YOUR_EMAIL">Email</a><a href="https://github.com/AbhinavMoosaramtota">GitHub</a><a href="https://www.linkedin.com/in/YOUR_LINKEDIN">LinkedIn</a></p>
+  </section>
 </main>
 <script>
-  const set = (id, value) => document.getElementById(id).textContent = value;
-  set('host', location.host || 'local file');
-  set('protocol', location.protocol.replace(':', ''));
-  set('path', location.pathname);
-  set('time', new Date().toLocaleString());
-  window.addEventListener('load', () => set('load', Math.round(performance.now()) + ' ms'));
+  const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold:.15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  document.querySelectorAll('.tile').forEach(t => t.addEventListener('pointermove', e => {
+    const r = t.getBoundingClientRect();
+    t.style.setProperty('--x', e.clientX - r.left + 'px');
+    t.style.setProperty('--y', e.clientY - r.top + 'px');
+  }));
+
+  const stack = {
+    aws:['EC2','S3','IAM','VPC','RDS','Lambda','CloudWatch','Route 53'],
+    net:['TCP/IP','Subnetting','DNS','HTTP/HTTPS','SSH','Firewalls','NFS','NTP'],
+    devops:['Git','GitHub','CI/CD','Jenkins','Docker','Zabbix','Agile','GitHub Pages'],
+    linux:['RHEL','Rocky Linux','systemd','KVM','Permissions','SELinux','DNF','Bash']
+  };
+  const chips = document.getElementById('chips');
+  function show(k) {
+    chips.replaceChildren(...stack[k].map((name, i) => {
+      const el = document.createElement('span');
+      el.textContent = name; el.style.setProperty('--i', i); return el;
+    }));
+    document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === k));
+  }
+  document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => show(b.dataset.tab)));
+  show('aws');
+
+  const run = document.getElementById('run'), steps = [...document.querySelectorAll('.pipe span')], status = document.getElementById('status');
+  run.addEventListener('click', () => {
+    run.disabled = true; steps.forEach(x => x.classList.remove('on'));
+    steps.forEach((x, i) => setTimeout(() => {
+      x.classList.add('on'); status.textContent = x.textContent + ' stage running';
+      if (i === steps.length - 1) { status.textContent = 'Demo finished: all stages passed.'; run.disabled = false; }
+    }, i * 600));
+  });
+  document.getElementById('slide').addEventListener('input', e =>
+    document.getElementById('compare').style.setProperty('--p', e.target.value + '%'));
+
+  const replies = {
+    help:'Commands: whoami, skills, certs, projects, clear',
+    whoami:'Abhinav, final-year CS student in Hyderabad.',
+    skills:'Linux, KVM, DNS, NFS, Git, Jenkins, Docker, Zabbix',
+    certs:'RHCSA (EX200)\nAWS Certified Cloud Practitioner',
+    projects:'zabbix-monitoring  cicd-audit  repoforge  ollama-llm'
+  };
+  const out = document.getElementById('out');
+  const cmd = document.getElementById('cmd');
+  document.querySelector('.term').addEventListener('click', () => cmd.focus({ preventScroll:true }));
+  document.getElementById('term-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const c = cmd.value.trim().toLowerCase();
+    cmd.value = '';
+    if (c === 'clear') { out.textContent = ''; return; }
+    out.textContent += '\n$ ' + c + '\n' + (replies.hasOwnProperty(c) ? replies[c] : 'command not found. Try help');
+    out.scrollTop = out.scrollHeight;
+  });
+
+  // dragon that chases the pointer; click to breathe fire
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const dc = document.getElementById('dragon'), d = dc.getContext('2d');
+    const body = Array.from({ length:48 }, () => ({ x:-100, y:200 }));
+    let mx = innerWidth * .75, my = innerHeight * .3, fire = 0, flames = [];
+    addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; });
+    addEventListener('pointerdown', () => fire = 25);
+    const shape = (fill, path) => { d.fillStyle = fill; d.fill(new Path2D(path)); };
+    const line = (color, w, path) => { d.strokeStyle = color; d.lineWidth = w; d.lineCap = 'round'; d.stroke(new Path2D(path)); };
+    function wing(side, flap) {
+      d.save(); d.scale(1, side * (.65 + flap * .35));
+      shape('#5c1620dd', 'M8 6 L2 66 L-20 112 Q-30 80 -48 90 Q-46 64 -74 62 Q-60 44 -72 24 Q-40 26 -18 6Z');
+      line('#c4574a', 4, 'M8 6 L2 66 L-20 112');
+      line('#a8433c', 2, 'M2 66 L-48 90 M2 66 L-74 62 M2 66 L-72 24');
+      d.restore();
+    }
+    (function fly(t = 0) {
+      dc.width = innerWidth; dc.height = innerHeight;
+      const h = body[0];
+      h.x += (mx - 80 + Math.cos(t / 500) * 40 - h.x) * .045;
+      h.y += (my + 40 + Math.sin(t / 350) * 35 - h.y) * .045;
+      for (let i = 1; i < body.length; i++) {
+        const a = body[i - 1], q = body[i], an = Math.atan2(q.y - a.y, q.x - a.x);
+        q.x = a.x + Math.cos(an) * 8; q.y = a.y + Math.sin(an) * 8;
+      }
+      const look = Math.atan2(my - h.y, mx - h.x), flap = Math.sin(t / 220);
+      for (let i = body.length - 1; i >= 0; i--) {
+        const q = body[i], n = body[Math.max(i - 1, 0)];
+        const r = i < 8 ? 9 + i * .5 : Math.max(1.5, 14 - (i - 8) * .32);
+        d.save(); d.translate(q.x, q.y); d.rotate(i ? Math.atan2(n.y - q.y, n.x - q.x) : look);
+        if (i === 12) { wing(1, flap); wing(-1, flap); }
+        if (i === 10 || i === 22) for (const k of [-1, 1]) {
+          d.save(); d.scale(1, k);
+          line('#6e1c22', 6, 'M0 8 L-6 24 L6 30');
+          line('#e8d3a8', 2, 'M6 30 l8 -2 M6 30 l8 3 M6 30 l5 7');
+          d.restore();
+        }
+        if (i) {
+          const g = d.createLinearGradient(0, -r, 0, r);
+          g.addColorStop(0, '#4a0f18'); g.addColorStop(.5, '#b8323a'); g.addColorStop(1, '#4a0f18');
+          d.fillStyle = g; d.beginPath(); d.ellipse(0, 0, 9, r, 0, 0, 7); d.fill();
+          line('#e0705a88', 1, `M-2 ${-r * .6} Q6 0 -2 ${r * .6}`);
+          if (i % 3 === 0) shape('#d9b27c', `M-6 -3 L-16 0 L-6 3 L4 0Z`);
+          if (i === body.length - 1) shape('#b8323a', 'M0 0 L-12 -13 L-30 0 L-12 13Z');
+        } else {
+          shape('#9e2832', 'M-10 -14 Q10 -17 20 -8 L38 -6 Q44 0 38 6 L20 8 Q10 17 -10 14Z');
+          for (const k of [1, -1]) {
+            d.save(); d.scale(1, k);
+            shape('#e8d3a8', 'M-4 -11 Q-22 -18 -40 -32 Q-20 -10 -10 -4Z');
+            line('#d9b27c', 1.5, 'M32 -4 Q46 -18 28 -30');
+            shape('#ffcf3f', 'M8 -10 Q15 -13 20 -7 Q13 -5 8 -10Z');
+            line('#180406', 2, 'M14 -11 L15 -7');
+            shape('#2a070b', 'M34 -3 a2 1.5 0 1 0 .1 0Z');
+            d.restore();
+          }
+        }
+        d.restore();
+      }
+      if (fire > 0) { fire--; for (let i = 0; i < 4; i++) {
+        const a = look + (Math.random() - .5) * .45, v = 6 + Math.random() * 5;
+        flames.push({ x:h.x + Math.cos(look) * 40, y:h.y + Math.sin(look) * 40, vx:Math.cos(a) * v, vy:Math.sin(a) * v, life:1 });
+      } }
+      d.globalCompositeOperation = 'lighter';
+      flames = flames.filter(f => {
+        f.x += f.vx; f.y += f.vy; f.life -= .035;
+        if (f.life <= 0) return false;
+        d.fillStyle = `rgba(255,${Math.round(60 + 180 * f.life)},30,${f.life * .7})`;
+        d.beginPath(); d.arc(f.x, f.y, 3 + (1 - f.life) * 14, 0, 7); d.fill();
+        return true;
+      });
+      d.globalCompositeOperation = 'source-over';
+      requestAnimationFrame(fly);
+    })();
+  }
+
+  // 3D point globe that travels as you scroll
+  const cv = document.getElementById('globe'), g = cv.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const N = 450, pts = Array.from({length:N}, (_, i) => {
+    const y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), a = i * 2.39996;
+    return [r * Math.cos(a), y, r * Math.sin(a)];
+  });
+  let sm = 0;
+  function draw(t) {
+    const w = cv.width = innerWidth, h = cv.height = innerHeight;
+    sm += (scrollY / h - sm) * .06;
+    const rad = Math.min(w, h) * .32, cx = w * (.5 + .36 * Math.cos(sm * Math.PI)), a = (still ? 0 : t / 4000) + sm * 2;
+    g.fillStyle = '#ffb13d';
+    for (const [x, y, z] of pts) {
+      const rx = x * Math.cos(a) - z * Math.sin(a), rz = x * Math.sin(a) + z * Math.cos(a), k = 3 / (3 - rz);
+      g.globalAlpha = .12 + (rz + 1) * .22;
+      g.beginPath(); g.arc(cx + rx * rad * k, h / 2 + y * rad * k, 1.8 * k, 0, 7); g.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
 </script>
 </body>
 </html>
