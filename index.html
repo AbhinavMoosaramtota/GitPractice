@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deployment successful</title>
+<style>
+  :root { --bg:#eef3f8; --ink:#10233d; --muted:#4d6079; --card:#fff; --line:#c5d2e1; --ok:#0b7a53; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f1c2e; --ink:#e6eef8; --muted:#9db0c9; --card:#172940; --line:#2e4563; --ok:#4fd1a1; }
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--ink); font-family:system-ui, sans-serif; line-height:1.6; }
+  main { max-width:760px; margin:0 auto; padding:64px 20px; }
+  h1 { font-size:clamp(2.2rem, 7vw, 3.8rem); line-height:1.1; margin-bottom:12px; }
+  h2 { font-size:1.3rem; margin:48px 0 16px; }
+  p { color:var(--muted); }
+  .status { color:var(--ok); font-weight:600; margin-bottom:16px; }
+  .path { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:32px; }
+  .node { background:var(--card); border:2px solid var(--line); border-radius:8px; padding:12px 18px; font-weight:600; }
+  .link { flex:1; min-width:24px; border-top:2px dashed var(--ok); }
+  dl { display:grid; grid-template-columns:max-content 1fr; background:var(--card); border:1px solid var(--line); border-radius:8px; }
+  dt, dd { padding:12px 16px; border-bottom:1px solid var(--line); }
+  dt { color:var(--muted); }
+  dd { font-family:ui-monospace, monospace; overflow-wrap:anywhere; }
+  dt:last-of-type, dd:last-of-type { border-bottom:0; }
+  button { margin-top:16px; padding:10px 20px; border:0; border-radius:6px; background:var(--ink); color:var(--bg); font:inherit; cursor:pointer; }
+  button:focus-visible { outline:3px solid var(--ok); outline-offset:2px; }
+  footer { margin-top:48px; font-size:.9rem; }
+</style>
+</head>
+<body>
+<main>
+  <div class="status">● Online</div>
+  <h1>Your site is live.</h1>
+  <p>This static page was served from your own hosting setup. The details below come from your browser.</p>
+
+  <div class="path" aria-label="Request path">
+    <div class="node">Browser</div><div class="link"></div>
+    <div class="node">Web server</div><div class="link"></div>
+    <div class="node">index.html</div>
+  </div>
+
+  <h2>This request</h2>
+  <dl>
+    <dt>Host</dt><dd id="host">–</dd>
+    <dt>Protocol</dt><dd id="protocol">–</dd>
+    <dt>Path</dt><dd id="path">–</dd>
+    <dt>Load time</dt><dd id="load">–</dd>
+    <dt>Loaded at</dt><dd id="time">–</dd>
+  </dl>
+  <button type="button" onclick="location.reload()">Reload page</button>
+
+  <footer><p>Edit index.html, redeploy, and reload to see your change.</p></footer>
+</main>
+<script>
+  const set = (id, value) => document.getElementById(id).textContent = value;
+  set('host', location.host || 'local file');
+  set('protocol', location.protocol.replace(':', ''));
+  set('path', location.pathname);
+  set('time', new Date().toLocaleString());
+  window.addEventListener('load', () => set('load', Math.round(performance.now()) + ' ms'));
+</script>
+</body>
+</html>
