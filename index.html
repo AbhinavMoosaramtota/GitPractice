@@ -139,17 +139,6 @@ I automate infrastructure, ship applications in containers and build CI/CD pipel
   document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => show(b.dataset.tab)));
   show('aws');
 
-  const run = document.getElementById('run'), steps = [...document.querySelectorAll('.pipe span')], status = document.getElementById('status');
-  run.addEventListener('click', () => {
-    run.disabled = true; steps.forEach(x => x.classList.remove('on'));
-    steps.forEach((x, i) => setTimeout(() => {
-      x.classList.add('on'); status.textContent = x.textContent + ' stage running';
-      if (i === steps.length - 1) { status.textContent = 'Demo finished: all stages passed.'; run.disabled = false; }
-    }, i * 600));
-  });
-  document.getElementById('slide').addEventListener('input', e =>
-    document.getElementById('compare').style.setProperty('--p', e.target.value + '%'));
-
   const replies = {
     help:'Commands: whoami, skills, certs, projects, clear',
     whoami:'Abhinav, final-year CS student in Hyderabad.',
